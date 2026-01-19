@@ -1,0 +1,406 @@
+.batch-upload {
+  text-align: left;
+}
+
+/* Drop Zone */
+.batch-drop-zone {
+  border: 2px dashed var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background-color: var(--bg-tertiary);
+}
+
+.batch-drop-zone:hover {
+  border-color: var(--accent-blue);
+  background-color: var(--bg-hover);
+}
+
+.batch-drop-zone.drag-active {
+  border-color: var(--accent-blue);
+  background-color: var(--bg-hover);
+  box-shadow: 0 0 0 4px rgba(88, 166, 255, 0.1);
+}
+
+.batch-drop-label {
+  cursor: pointer;
+  display: block;
+  color: var(--text-secondary);
+}
+
+.drop-icon {
+  font-size: 2.5rem;
+  font-weight: 300;
+  color: var(--accent-blue);
+  margin-bottom: 0.5rem;
+}
+
+.drop-hint {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+}
+
+/* Queue */
+.batch-queue {
+  margin-top: 1rem;
+  padding: 1rem;
+  background-color: var(--bg-tertiary);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+}
+
+.queue-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.queue-header h4 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 0.95rem;
+}
+
+.clear-btn {
+  padding: 0.25rem 0.75rem;
+  font-size: 0.8rem;
+  background-color: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.clear-btn:hover:not(:disabled) {
+  color: var(--accent-red);
+  border-color: var(--accent-red);
+}
+
+.clear-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.queue-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background-color: var(--bg-primary);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+}
+
+.queue-filename {
+  flex: 1;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.queue-size {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.remove-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  font-size: 1.2rem;
+  line-height: 1;
+  background-color: transparent;
+  color: var(--text-muted);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.remove-btn:hover:not(:disabled) {
+  color: var(--accent-red);
+  background-color: var(--accent-red-dim);
+}
+
+.remove-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.start-batch-btn {
+  margin-top: 1rem;
+  width: 100%;
+  padding: 0.875rem;
+  font-size: 1rem;
+  font-weight: 600;
+  background-color: var(--accent-green);
+  color: var(--bg-primary);
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.start-batch-btn:hover:not(:disabled) {
+  opacity: 0.9;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.start-batch-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  background-color: var(--accent-amber);
+}
+
+/* Error */
+.batch-error {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  background-color: var(--accent-red-dim);
+  border: 1px solid var(--accent-red);
+  border-radius: var(--radius-md);
+  color: var(--accent-red);
+  font-size: 0.9rem;
+}
+
+/* Batch Progress */
+.batch-progress {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  background-color: var(--bg-tertiary);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+}
+
+.batch-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.batch-header h4 {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.batch-status {
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+}
+
+.batch-status.status-processing {
+  background-color: var(--accent-amber-dim);
+  color: var(--accent-amber);
+}
+
+.batch-status.status-success {
+  background-color: var(--accent-green-dim);
+  color: var(--accent-green);
+}
+
+.batch-status.status-error {
+  background-color: var(--accent-red-dim);
+  color: var(--accent-red);
+}
+
+.batch-status.status-pending {
+  background-color: var(--bg-hover);
+  color: var(--text-muted);
+}
+
+/* Overall Progress */
+.overall-progress {
+  margin-bottom: 1rem;
+}
+
+.progress-bar {
+  height: 8px;
+  background-color: var(--bg-primary);
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.progress-stats {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+/* Jobs List */
+.jobs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.job-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  background-color: var(--bg-primary);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  transition: all 0.2s ease;
+}
+
+.job-item.status-processing {
+  border-color: var(--accent-amber);
+  background-color: rgba(245, 158, 11, 0.05);
+}
+
+.job-item.status-success {
+  border-color: var(--accent-green);
+}
+
+.job-item.status-error {
+  border-color: var(--accent-red);
+}
+
+.job-index {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background-color: var(--bg-tertiary);
+  border-radius: 50%;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.job-status-icon {
+  font-size: 1rem;
+  width: 20px;
+  text-align: center;
+}
+
+.job-status-icon.status-success {
+  color: var(--accent-green);
+}
+
+.job-status-icon.status-error {
+  color: var(--accent-red);
+}
+
+.job-status-icon.status-processing {
+  color: var(--accent-amber);
+  animation: pulse 1s ease-in-out infinite;
+}
+
+.job-status-icon.status-pending {
+  color: var(--text-muted);
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.job-filename {
+  flex: 1;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.job-progress {
+  font-size: 0.8rem;
+  color: var(--accent-amber);
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.job-labels {
+  font-size: 0.8rem;
+  color: var(--accent-green);
+  font-family: var(--font-mono);
+}
+
+.job-duration {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.job-error {
+  font-size: 0.8rem;
+  color: var(--accent-red);
+  font-weight: 500;
+  cursor: help;
+}
+
+/* Summary */
+.batch-summary {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-color);
+  justify-content: center;
+}
+
+.summary-stat {
+  text-align: center;
+}
+
+.summary-stat .stat-value {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+}
+
+.summary-stat.success .stat-value {
+  color: var(--accent-green);
+}
+
+.summary-stat.error .stat-value {
+  color: var(--accent-red);
+}
+
+.summary-stat .stat-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}

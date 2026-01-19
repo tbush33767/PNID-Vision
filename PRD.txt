@@ -1,0 +1,127 @@
+Product Requirements Document (PRD)
+Project: P&ID Vision Trainer (Bare Metal Edition)
+Version: 1.0
+Target Hardware: NVIDIA RTX 3080 (Single Node/VM)
+1. Executive Summary
+The goal is to migrate the current P&ID Vision Trainer frontend into a full-stack local application. The system will leverage the host VM's NVIDIA RTX 3080 to perform two critical functions:
+Real-time Telemetry: Monitor GPU health, VRAM usage, and power draw during workloads using direct driver interfacing.
+Local Intelligence: execute local PyTorch training loops (LayoutLMv3) to create a custom vision model, using Gemini-generated labels as the "Ground Truth" bootstrap.
+2. System Architecture
+The system will move to a Client-Server architecture.
+Frontend (UI): Existing React application (migrated to Vite for local serving).
+Backend (API & Controller): Python FastAPI.
+Hardware Interface: NVML (NVIDIA Management Library) via pynvml.
+ML Engine: PyTorch + HuggingFace Transformers.
+Communication: WebSockets for real-time telemetry; REST for file uploads and command triggers.
+3. Functional Requirements
+3.1. Real-Time GPU Telemetry
+Requirement: The backend must poll the GPU every 500ms-1000ms.
+Data Points:
+GPU Utilization (%)
+Memory Utilization (Allocated vs. Free VRAM)
+Temperature (°C)
+Power Draw (Watts) vs. Power Limit
+Implementation: Use Python pynvml to query the driver directly.
+UI Update: The frontend GpuStatus component must replace the Math.random simulation with WebSocket data.
+3.2. Hybrid Document Pipeline
+Ingestion: User uploads a PDF to the local backend.
+Auto-Labeling (Cloud): The backend sends the image to Google Gemini (via API Key) to generate initial bounding boxes and tags (JSON output).
+Dataset Generation: The backend saves the image and the Gemini JSON output into a standard format (e.g., COCO or FUNSD format) on the local disk.
+3.3. Local Training Service
+Trigger: User clicks "Start Training" in the UI.
+Process:
+Backend initializes a PyTorch training loop on the RTX 3080.
+Fine-tunes a microsoft/layoutlmv3-base model using the locally saved dataset.
+Feedback: Stream training metrics (Loss, Epoch progress) back to the UI via WebSocket.
+4. Technical Specifications
+4.1. Backend Tech Stack (Python)
+Framework: FastAPI (High performance, native async support).
+GPU Library: pynvml (Official NVIDIA Python bindings).
+ML Library: torch, transformers, datasets.
+Image Processing: pdf2image, opencv-python.
+4.2. API Schema
+GET /ws/telemetry
+Protocol: WebSocket
+Payload (Streamed):
+code
+JSON
+{
+  "gpu_id": 0,
+  "name": "NVIDIA GeForce RTX 3080",
+  "load_pct": 45,
+  "memory_used_mb": 4096,
+  "memory_total_mb": 10240,
+  "temp_c": 62,
+  "power_watts": 210
+}
+POST /api/analyze
+Input: Multipart/Form-data (PDF/Image).
+Action: Sends to Gemini for labeling, saves result locally.
+Output: JSON containing identified tags (for UI preview).
+POST /api/train/start
+Input: Hyperparameters (Learning rate, Batch size, Epochs).
+Action: Spawns a background worker process for PyTorch.
+4.3. Data Storage (Local)
+Structure the local file system as follows:
+code
+Text
+/app_data
+  /uploads         # Raw PDFs
+  /dataset
+    /images        # Converted JPGs
+    /labels        # JSON labels from Gemini
+  /models          # Saved .pt / .bin model checkpoints
+5. Implementation Roadmap
+Phase 1: The "Bridge" (Telemetry)
+Create a server.py using FastAPI.
+Implement pynvml initialization.
+Create the WebSocket endpoint to stream nvidia-smi equivalent data.
+Update React GpuStatus.tsx to consume the WebSocket.
+Phase 2: The "Pipeline" (Data)
+Implement PDF upload endpoint.
+Move the Gemini API call from Frontend (React) to Backend (Python) to secure the API key and handle file I/O.
+Save the results to the local disk.
+Phase 3: The "Brain" (Training)
+Implement the PyTorch training script (LayoutLMv3).
+Wrap the training script in a background task (using Celery or FastAPI BackgroundTasks).
+Stream training loss data to the frontend charts.
+6. Quick Proof of Concept (Python Script)
+To verify your VM is ready for "Phase 1", run this python script on your machine. If this prints data, you are ready to build the backend.
+code
+Python
+import pynvml
+import time
+import json
+
+def get_gpu_stats():
+    pynvml.nvmlInit()
+    handle = pynvml.nvmlDeviceGetHandleByIndex(0)
+    
+    # Static info
+    name = pynvml.nvmlDeviceGetName(handle)
+    
+    while True:
+        # Dynamic info
+        util = pynvml.nvmlDeviceGetUtilizationRates(handle)
+        mem = pynvml.nvmlDeviceGetMemoryInfo(handle)
+        temp = pynvml.nvmlDeviceGetTemperature(handle, pynvml.NVML_TEMPERATURE_GPU)
+        power = pynvml.nvmlDeviceGetPowerUsage(handle) / 1000.0 # Convert mW to W
+        
+        stats = {
+            "gpu": name,
+            "load": util.gpu,
+            "memory_used": mem.used / 1024**2, # MB
+            "memory_total": mem.total / 1024**2, # MB
+            "temp": temp,
+            "power": power
+        }
+        
+        print(json.dumps(stats, indent=2))
+        time.sleep(1)
+
+if __name__ == "__main__":
+    try:
+        get_gpu_stats()
+    except Exception as e:
+        print(f"Error: {e}")
+        print("Ensure NVIDIA drivers are installed and pynvml is installed (pip install pynvml)")
